@@ -1,0 +1,77 @@
+{
+  "profile": {
+    "nickname": "刘悦",
+    "signature": "记录每一次好看的样子",
+    "stats": { "records": 12, "shares": 4, "favorites": 8 }
+  },
+  "dailyRecommend": {
+    "title": "今日推荐",
+    "desc": "适合通勤的奶油米色系，三件单品即可完成",
+    "category": "穿搭",
+    "thumb": "images/recommend.jpg"
+  },
+  "categories": [
+    { "key": "body",   "name": "形体", "count": 4 },
+    { "key": "makeup", "name": "妆容", "count": 5 },
+    { "key": "outfit", "name": "穿搭", "count": 3 }
+  ],
+  "records": [
+    {
+      "id": "r001",
+      "title": "早八通勤的十分钟妆",
+      "category": "妆容",
+      "date": "2026-11-18",
+      "duration": "10 分钟",
+      "thumb": "images/r001.jpg",
+      "tags": ["通勤", "清透", "十分钟"],
+      "content": "底妆只用气垫薄涂一层，重点遮瑕放在眼下与鼻翼；眼妆用浅棕打底、眼尾压深；唇部用裸粉唇釉薄涂，唇中点一点提亮。"
+    },
+    {
+      "id": "r002",
+      "title": "宿舍也能做的肩颈放松",
+      "category": "形体",
+      "date": "2026-11-17",
+      "duration": "15 分钟",
+      "thumb": "images/r002.jpg",
+      "tags": ["形体", "拉伸", "宿舍"],
+      "content": "靠墙站立三分钟找中立位，再做四组肩胛后缩；最后用毛巾做颈部后侧的放松拉伸。"
+    },
+    {
+      "id": "r003",
+      "title": "三件单品的秋日层次",
+      "category": "穿搭",
+      "date": "2026-11-16",
+      "duration": "5 分钟",
+      "thumb": "images/r003.jpg",
+      "tags": ["穿搭", "秋季", "通勤"],
+      "content": "米色针织 + 直筒长裤 + 短款外套，靠同色系的明度差制造层次，鞋包保持同一色相。"
+    }
+  ],
+  "shares": [
+    {
+      "id": "s001",
+      "nickname": "刘悦",
+      "time": "2 小时前",
+      "text": "今天的奶油草莓妆，底妆用了持妆气垫 + 定妆散粉。",
+      "images": ["images/s001-1.jpg", "images/s001-2.jpg"],
+      "likes": 26,
+      "comments": 3
+    },
+    {
+      "id": "s002",
+      "nickname": "刘悦",
+      "time": "昨天",
+      "text": "换季整理衣橱，留下了这 8 件真正会穿的。",
+      "images": ["images/s002-1.jpg"],
+      "likes": 41,
+      "comments": 7
+    }
+  ],
+  "mineCells": [
+    { "key": "records",   "name": "我的记录" },
+    { "key": "favorites", "name": "我的收藏" },
+    { "key": "history",   "name": "浏览历史" },
+    { "key": "settings",  "name": "设置" },
+    { "key": "about",     "name": "关于" }
+  ]
+}

@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375">
+<title>我的创作 · 高保真原型</title>
+<style>
+  /* ==========================================================
+     全局：Material 3 语义色 token（低饱和轻奢色系）
+     主色 = 雾霭绿；第二色 = 干枯玫瑰；第三色 = 香槟金褐
+     所有组件只引用 token，不写死色值
+     ========================================================== */
+  :root {
+    /* 主色：松烟墨绿 —— 低饱和偏冷，靠深度撑住画面重量 */
+    --primary: #3F5348;
+    --on-primary: #FFFFFF;
+    --primary-container: #DDE5DF;
+    --on-primary-container: #1A221E;
+
+    /* 第二色：干枯玫瑰 —— 压掉粉感，留灰调 */
+    --secondary: #7B5852;
+    --on-secondary: #FFFFFF;
+    --secondary-container: #F1E4E0;
+    --on-secondary-container: #2A1714;
+
+    /* 第三色：雅金 —— 只做线与点，不做大面积填充 */
+    --tertiary: #8A7449;
+    --on-tertiary: #FFFFFF;
+    --tertiary-container: #F0E8D7;
+    --on-tertiary-container: #2A2214;
+
+    /* 表面：暖纸白，层次靠明度差而非色彩差 */
+    --surface: #FAF8F4;
+    --surface-container-lowest: #FFFFFF;
+    --surface-container-low: #F5F2EC;
+    --surface-container: #EFEBE4;
+    --surface-container-high: #E8E3DB;
+    --surface-container-highest: #E0DAD1;
+
+    --on-surface: #221F1B;
+    --on-surface-variant: #6A645B;
+    --outline: #97918A;
+    --outline-variant: #E4DED5;
+
+    /* 极细金线：全站唯一描边档位，统一质感 */
+    --gold-line: rgba(168, 142, 92, .30);
+    --gold-line-strong: rgba(168, 142, 92, .48);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #E7E4DE;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--on-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- 固定画布 375 × 812 ---------- */
+  .app {
+    width: 375px;
+    height: 812px;
+    margin: 24px auto;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(38, 34, 28, .14), 0 1px 0 rgba(255, 255, 255, .6) inset;
+  }
+
+  /* ---------- 开屏动画：礼物盒打开 ---------- */
+  .splash {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 70% at 50% 16%, #F3F0E8 0%, rgba(243, 240, 232, 0) 62%),
+      var(--surface);
+    animation: splashOut 520ms cubic-bezier(.4, 0, 1, 1) 2.05s forwards;
+  }
+
+  .gift {
+    position: relative;
+    width: 96px; height: 96px;
+    animation: giftIn 560ms cubic-bezier(.2, 0, 0, 1) both;
+  }
+
+  /* 盒子本体 */
+  .gift-body {
+    position: absolute;
+    left: 4px; bottom: 0;
+    width: 88px; height: 54px;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #E6EDE8 0%, #CBD8CE 100%);
+    box-shadow:
+      inset 0 0 0 1px var(--gold-line-strong),
+      0 10px 22px rgba(63, 83, 72, .12);
+  }
+  /* 竖向缎带 */
+  .gift-body::before {
+    content: "";
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    width: 12px;
+    margin-left: -6px;
+    background: linear-gradient(180deg, #D9C79C, #B39863);
+  }
+  /* 横向缎带 */
+  .gift-body::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 20px;
+    height: 10px;
+    background: linear-gradient(90deg, #D9C79C, #B39863);
+  }
+
+  /* 盒盖：被掀开后向上飘走 */
+  .gift-lid {
+    position: absolute;
+    left: -1px; top: 25px;
+    width: 98px; height: 17px;
+    border-radius: 7px;
+    background: linear-gradient(160deg, #F2F7F3 0%, #DCE6DE 100%);
+    box-shadow: inset 0 0 0 1px var(--gold-line-strong);
+    transform-origin: 50% 100%;
+    animation: lidOpen 760ms cubic-bezier(.34, 1.3, .5, 1) 880ms both;
+  }
+  /* 蝴蝶结 */
+  .gift-bow {
+    position: absolute;
+    left: 50%; top: -8px;
+    width: 8px; height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: #B39863;
+  }
+  .gift-bow::before,
+  .gift-bow::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: 15px; height: 13px;
+    border: 2px solid #B39863;
+    background: rgba(217, 199, 156, .45);
+    border-radius: 60% 60% 40% 40%;
+  }
+  .gift-bow::before { left: -13px; transform: rotate(-16deg); }
+  .gift-bow::after  { right: -13px; transform: rotate(16deg); }
+
+  /* 开盖瞬间从盒里透出的光 */
+  .gift-glow {
+    position: absolute;
+    left: 50%; top: 34px;
+    width: 10px; height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(255, 255, 255, .95) 0%,
+      rgba(217, 199, 156, .55) 45%,
+      rgba(217, 199, 156, 0) 72%);
+    opacity: 0;
+    animation: burst 900ms cubic-bezier(.2, 0, 0, 1) 860ms both;
+  }
+
+  /* 开盖后飞出的星星 */
+  .star {
+    position: absolute;
+    left: 50%; top: 40px;
+    width: 9px; height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    background: #E8D6A8;
+    clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%,
+                       50% 100%, 39% 61%, 0% 50%, 39% 39%);
+    opacity: 0;
+    animation: starFly 1100ms cubic-bezier(.15, .6, .3, 1) 900ms both;
+  }
+  .star.s1 { --tx: -58px; --ty: -62px; --r: -120deg; width: 12px; height: 12px; }
+  .star.s2 { --tx: -30px; --ty: -88px; --r: -60deg; background: #FFFFFF; }
+  .star.s3 { --tx: 0px;   --ty: -104px; --r: 180deg; width: 13px; height: 13px; }
+  .star.s4 { --tx: 32px;  --ty: -86px; --r: 80deg; background: #FFFFFF; }
+  .star.s5 { --tx: 60px;  --ty: -58px; --r: 140deg; width: 12px; height: 12px; }
+  .star.s6 { --tx: -74px; --ty: -34px; --r: -200deg; width: 7px; height: 7px; background: #C9B183; }
+  .star.s7 { --tx: 76px;  --ty: -30px; --r: 200deg; width: 7px; height: 7px; background: #C9B183; }
+  .star.s8 { --tx: -46px; --ty: -96px; --r: -90deg; width: 6px; height: 6px; animation-delay: 940ms; }
+  .star.s9 { --tx: 48px;  --ty: -98px; --r: 110deg; width: 6px; height: 6px; animation-delay: 960ms; }
+
+  @keyframes starFly {
+    0%   { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0deg); }
+    15%  { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+    72%  { opacity: 1; }
+    100% { opacity: 0;
+           transform: translate(var(--tx), var(--ty)) scale(.55) rotate(var(--r)); }
+  }
+
+  @keyframes giftIn {
+    from { opacity: 0; transform: scale(.82) translateY(6px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes lidOpen {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    55%  { transform: translate(-5px, -30px) rotate(-15deg); opacity: 1; }
+    100% { transform: translate(-14px, -54px) rotate(-26deg); opacity: 0; }
+  }
+  @keyframes burst {
+    0%   { opacity: 0; transform: scale(.2); }
+    40%  { opacity: .95; transform: scale(9); }
+    100% { opacity: 0; transform: scale(14); }
+  }
+  @keyframes splashOut {
+    to { opacity: 0; visibility: hidden; }
+  }
+
+  .page { display: none; height: 100%; flex-direction: column; }
+  .page.active {
+    display: flex;
+    animation: pageIn 180ms cubic-bezier(.2, 0, 0, 1) both;
+  }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 12px 12px 0;
+  }
+  .content::-webkit-scrollbar { width: 0; }
+
+  /* ---------- 圆形浮动按钮（右上角发布） ---------- */
+  .fab {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1;
+    cursor: pointer;
+    flex: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .fab:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(63, 83, 72, .18); }
+  .fab:active { transform: scale(.94); }
+
+  /* ---------- 首页：大图 + 今日推荐 ---------- */
+  .hero-row {
+    position: relative;
+    display: flex;
+    flex: none;
+  }
+  .hero-img {
+    position: relative;
+    width: 171px;
+    height: 252px;
+    flex: none;
+    border-radius: 24px;
+    overflow: hidden;
+    background: radial-gradient(120% 92% at 32% 14%, #F8F4EC 0%, #ECE7DF 52%, #DED9D2 100%);
+    box-shadow: inset 0 0 0 1px rgba(168, 142, 92, .22);
+  }
+  .hero-img canvas {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  .hero-img canvas:active { cursor: grabbing; }
+  .hero-img .hero-badge {
+    position: absolute;
+    top: 10px; left: 10px;
+  }
+  .hero-hint {
+    position: absolute;
+    left: 50%; bottom: 8px;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 9px; line-height: 14px;
+    letter-spacing: .2px;
+    color: rgba(28, 27, 25, .5);
+    background: rgba(255, 255, 255, .55);
+    border-radius: 8px;
+    padding: 1px 8px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .hero-fallback {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+  }
+  .hero-tools {
+    position: absolute;
+    top: 8px; right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hero-tool {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, .74);
+    color: #3E3A34;
+    font-family: inherit;
+    font-size: 9px; line-height: 1;
+    padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .hero-tool:active { transform: scale(.94); }
+  .hero-toast {
+    position: absolute;
+    left: 50%; bottom: 28px;
+    transform: translateX(-50%) translateY(4px);
+    background: rgba(255, 255, 255, .92);
+    color: #2C2A26;
+    font-size: 10px; line-height: 16px;
+    padding: 2px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 5;
+  }
+  .hero-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .hero-badge {
+    font-size: 10px; line-height: 16px;
+    letter-spacing: 1.2px;
+    color: var(--on-primary-container);
+    background: rgba(255, 255, 255, .84);
+    border-radius: 8px;
+    padding: 2px 8px;
+    box-shadow: inset 0 0 0 1px var(--gold-line);
+  }
+  .hero-side {
+    flex: 1;
+    padding: 22px 0 0 14px;
+  }
+  .rec-title {
+    font-size: 16px; line-height: 24px; font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .luck-row { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+  .luck-swatch {
+    width: 34px; height: 34px;
+    border-radius: 12px;
+    flex: none;
+    background: #6F8577;
+    box-shadow: inset 0 0 0 1px rgba(168, 142, 92, .35), 0 2px 6px rgba(38, 34, 28, .08);
+    transition: background .25s ease;
+  }
+  .luck-name { font-size: 15px; line-height: 20px; font-weight: 600; }
+  .luck-hex {
+    font-size: 10px; line-height: 14px;
+    letter-spacing: .6px;
+    color: var(--on-surface-variant);
+  }
+  .rec-sub {
+    font-size: 12px; line-height: 18px;
+    color: var(--on-surface-variant);
+    margin-bottom: 8px;
+  }
+  .rec-chip {
+    display: inline-block;
+    font-size: 11px; line-height: 16px;
+    color: var(--on-tertiary-container);
+    background: var(--tertiary-container);
+    border-radius: 8px;
+    padding: 3px 10px;
+  }
+  .hero-plus { position: absolute; top: 0; right: 0; }
+  .rec-more {
+    display: block;
+    width: fit-content;
+    margin-top: 16px;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 13px; line-height: 18px; font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+  }
+  .rec-more span { font-size: 15px; }
+
+  /* ---------- 首页：三个分类入口 ---------- */
+  .cat-list {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    margin: 0 -4px;
+  }
+  .cat-item {
+    height: 76px;
+    display: flex; align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 20px;
+    background: var(--surface-container-lowest);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--gold-line);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .cat-item:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px var(--gold-line-strong), 0 8px 20px rgba(40, 35, 30, .08);
+  }
+  .cat-item:active { transform: scale(.99); }
+
+  .cat-icon {
+    width: 40px; height: 40px;
+    border-radius: 14px;
+    background: var(--primary-container);
+    box-shadow: inset 0 0 0 1px rgba(168, 142, 92, .12);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary);
+    flex: none;
+  }
+  .cat-item.tone-2 .cat-icon { background: var(--secondary-container); color: var(--secondary); }
+  .cat-item.tone-3 .cat-icon { background: var(--tertiary-container); color: var(--tertiary); }
+
+  .cat-text { flex: 1; display: flex; flex-direction: column; }
+  .cat-name {
+    font-size: 15px; line-height: 22px; font-weight: 600;
+    color: var(--on-surface);
+  }
+  .cat-sub {
+    font-size: 11px; line-height: 16px;
+    color: var(--on-surface-variant);
+  }
+
+  .cat-chev {
+    font-size: 18px; line-height: 1;
+    color: var(--on-surface-variant);
+    opacity: .55;
+    flex: none;
+  }
+
+  /* ---------- 首页：照片上传区（自动横向滚动） ---------- */
+  .photo-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
+    margin: 10px -12px 0;
+  }
+  .photo-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 0 12px 10px;
+  }
+  .photo-head .h { font-size: 15px; line-height: 22px; font-weight: 600; }
+  .photo-head .s { font-size: 11px; line-height: 16px; color: var(--on-surface-variant); }
+  .strip { width: 100%; overflow: hidden; padding-left: 12px; }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 26s linear infinite;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .pcell {
+    flex: none;
+    width: 100px;
+    height: 146px;
+    margin-right: 8px;
+    border-radius: 18px;
+    display: flex; align-items: flex-end;
+    padding: 10px;
+    font-size: 11px; line-height: 16px;
+    color: rgba(34, 31, 27, .52);
+    box-shadow: inset 0 0 0 1px var(--gold-line);
+  }
+  .pcell:nth-child(5n+1) { background: linear-gradient(155deg, #EDEBE4 0%, #DCD9D1 58%, #CAC6BC 100%); }
+  .pcell:nth-child(5n+2) { background: linear-gradient(155deg, #F0E8E2 0%, #DED2CB 58%, #CBBAB2 100%); }
+  .pcell:nth-child(5n+3) { background: linear-gradient(155deg, #EAE7EA 0%, #D7D2D8 58%, #C5C0C8 100%); }
+  .pcell:nth-child(5n+4) { background: linear-gradient(155deg, #F0EBDE 0%, #DFD7C2 58%, #CCC2A6 100%); }
+  .pcell:nth-child(5n+5) { background: linear-gradient(155deg, #E8EBE8 0%, #D4D9D4 58%, #C1C7C1 100%); }
+
+  .pcell.upload {
+    background: var(--surface-container-low);
+    border: 1.5px dashed var(--outline-variant);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--primary);
+    font-size: 12px;
+  }
+  .pcell.upload .plus { font-size: 22px; line-height: 1; }
+
+  /* ---------- 底部导航（三格） ---------- */
+  .nav-bar {
+    flex: none;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    background: var(--surface-container-low);
+    box-shadow: 0 -1px 0 var(--outline-variant);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .nav-label {
+    font-size: 14px; line-height: 20px; font-weight: 500;
+    color: var(--on-surface-variant);
+    padding: 7px 20px;
+    border-radius: 16px;
+    transition: background .2s ease, color .2s ease;
+  }
+  .nav-item.active .nav-label {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-weight: 600;
+  }
+
+  /* ---------- 详情页 ---------- */
+  .top-bar {
+    flex: none;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px;
+  }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-container-high);
+    color: var(--on-surface);
+    font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex: none;
+  }
+  .icon-btn:active { transform: scale(.94); }
+
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 24px;
+    background: linear-gradient(150deg, #EFE4DF 0%, #E6E1E7 55%, #DFE7E1 100%);
+    margin-bottom: 20px;
+    flex: none;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(168, 142, 92, .2);
+  }
+  /* 顶部柔光 + 底部渐隐，让色块不再是纯平填色 */
+  .hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 80% at 86% 10%, rgba(255, 255, 255, .62), transparent 58%),
+      linear-gradient(180deg, transparent 48%, rgba(255, 255, 255, .38));
+    pointer-events: none;
+  }
+  .hero .hero-badge {
+    position: absolute;
+    top: 16px; left: 16px;
+    z-index: 2;
+    background: rgba(255, 255, 255, .82);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  /* 右下角浅色品类图形，代替空白大色块 */
+  .hero-mark {
+    position: absolute;
+    right: -10px; bottom: -14px;
+    z-index: 1;
+    width: 152px; height: 152px;
+    color: rgba(63, 83, 72, .13);
+    stroke-width: 1.1;
+  }
+  .hero.tone-body {
+    background: linear-gradient(150deg, #E9EDE6 0%, #EDE8DC 55%, #DFE7E1 100%);
+  }
+  .hero.tone-outfit {
+    background: linear-gradient(150deg, #F2EBE0 0%, #EBE4D9 55%, #E3E7E8 100%);
+  }
+
+  /* 详情页：标题 / 元信息 / 正文 */
+  .detail-title {
+    font-size: 24px; line-height: 32px; font-weight: 600;
+    letter-spacing: .2px;
+    margin-bottom: 8px;
+  }
+  .detail-meta {
+    font-size: 12px; line-height: 16px;
+    letter-spacing: .3px;
+    color: var(--on-surface-variant);
+    margin-bottom: 18px;
+  }
+  .detail-text {
+    font-size: 14px; line-height: 24px;
+    color: var(--on-surface-variant);
+    margin-bottom: 18px;
+  }
+  .detail-text p { margin: 0 0 10px; }
+  .detail-text p:last-child { margin-bottom: 0; }
+
+  /* 小节标题 */
+  .section-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; line-height: 16px;
+    letter-spacing: 1.2px;
+    color: var(--on-surface-variant);
+    margin-bottom: 12px;
+  }
+  .section-label::after {
+    content: "";
+    flex: 1; height: 1px;
+    background: var(--gold-line);
+  }
+
+  /* 动作清单 */
+  .step-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; }
+  .step {
+    display: flex; gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--surface-container-lowest);
+    box-shadow:
+      inset 0 0 0 1px var(--gold-line),
+      0 1px 2px rgba(38, 34, 28, .04);
+    transition: box-shadow 160ms ease, transform 160ms ease;
+  }
+  .step:active {
+    transform: scale(.994);
+    box-shadow: inset 0 0 0 1px var(--gold-line-strong);
+  }
+  .step-no {
+    flex: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+    font-size: 12px; font-weight: 600; line-height: 24px;
+    text-align: center;
+    box-shadow: inset 0 0 0 1px rgba(168, 142, 92, .32);
+  }
+  .step-text { font-size: 13px; line-height: 22px; color: var(--on-surface); }
+
+  /* 标签 */
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 24px; }
+  .tag {
+    font-size: 12px; line-height: 16px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--surface-container-lowest);
+    color: var(--on-surface-variant);
+    box-shadow: inset 0 0 0 1px var(--outline-variant);
+  }
+
+  /* ---------- 分享页 ---------- */
+  .page-title {
+    padding-left: 8px;
+    font-size: 16px; line-height: 24px; font-weight: 600;
+  }
+  .compose {
+    background: var(--surface-container-lowest);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 16px;
+    flex: none;
+    box-shadow: 0 1px 3px rgba(38, 34, 28, .05), inset 0 0 0 1px rgba(168, 142, 92, .14);
+  }
+  .compose-input {
+    min-height: 64px;
+    border-radius: 12px;
+    background: var(--surface-container);
+    padding: 10px 12px;
+    color: var(--on-surface-variant);
+    font-size: 14px; line-height: 20px;
+    margin-bottom: 10px;
+  }
+  .compose-imgs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .slot {
+    width: 72px; height: 72px;
+    border-radius: 14px;
+    background: linear-gradient(155deg, #EDEBE4 0%, #DCD9D1 58%, #CAC6BC 100%);
+  }
+  .slot.s2 { background: linear-gradient(155deg, #F0E8E2 0%, #DED2CB 58%, #CBBAB2 100%); }
+  .slot.add {
+    background: var(--surface-container-low);
+    border: 1.5px dashed var(--outline-variant);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--outline);
+  }
+  .compose-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+  .btn-outlined {
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 20px;
+    border: 1px solid var(--outline);
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-filled {
+    height: 40px;
+    padding: 0 22px;
+    border-radius: 20px;
+    border: none;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: inherit;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-filled:hover { box-shadow: 0 4px 14px rgba(63, 83, 72, .26); }
+  .btn-filled:active { transform: scale(.97); }
+
+  .post {
+    background: var(--surface-container-lowest);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(38, 34, 28, .05), inset 0 0 0 1px rgba(168, 142, 92, .14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .post-head { display: flex; align-items: center; gap: 10px; }
+  .avatar-xs {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #E3E9E4, #E6DEE6);
+    flex: none;
+  }
+  .post-name { font-size: 14px; line-height: 20px; font-weight: 600; }
+  .sub { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+  .post-text { font-size: 14px; line-height: 20px; }
+  .post-imgs { display: flex; gap: 8px; }
+  .post-imgs .slot { width: 100px; height: 100px; }
+
+  /* ---------- 我的 ---------- */
+  .profile-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 4px 18px;
+    flex: none;
+  }
+  .avatar-lg {
+    width: 66px; height: 66px;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #E3E9E4, #F1E7E0 55%, #E6DEE6);
+    flex: none;
+  }
+  .profile-name { font-size: 18px; line-height: 24px; font-weight: 600; }
+
+  .stats {
+    display: flex;
+    background: var(--surface-container-lowest);
+    border-radius: 20px;
+    padding: 14px 0;
+    margin-bottom: 14px;
+    flex: none;
+    box-shadow: 0 1px 3px rgba(38, 34, 28, .05), inset 0 0 0 1px rgba(168, 142, 92, .14);
+  }
+  .stat { flex: 1; text-align: center; }
+  .stat-num { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--primary); }
+  .stat-label { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+
+  .cell-group {
+    background: var(--surface-container-lowest);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(38, 34, 28, .05), inset 0 0 0 1px rgba(168, 142, 92, .14);
+    flex: none;
+  }
+  .cell {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+    padding: 0 16px;
+    font-size: 14px; line-height: 20px;
+    border-bottom: 1px solid var(--outline-variant);
+    cursor: pointer;
+    transition: background .18s ease;
+  }
+  .cell:last-child { border-bottom: none; }
+  .cell:hover { background: var(--surface-container-low); }
+  .cell .chev { color: var(--outline); font-size: 16px; }
+  button.cell {
+    width: 100%;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+
+  /* ---------- 二级列表页 ---------- */
+  .nav-spacer { width: 40px; height: 40px; flex: none; }
+  .list-cell {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    min-height: 60px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--outline-variant);
+    cursor: pointer;
+    transition: background .18s ease;
+  }
+  .list-cell:last-child { border-bottom: none; }
+  .list-cell:hover { background: var(--surface-container-low); }
+  .lc-main { font-size: 14px; line-height: 20px; color: var(--on-surface); }
+  .lc-sub { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); margin-top: 2px; }
+  .list-cell .chev { color: var(--outline); font-size: 16px; }
+
+  /* ---------- 收藏按钮激活态 ---------- */
+  .icon-btn.on {
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+  }
+
+  /* ---------- 帖子互动 ---------- */
+  .post-actions {
+    display: flex; gap: 20px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--outline-variant);
+  }
+  .act {
+    display: flex; align-items: center; gap: 5px;
+    border: none; background: none; padding: 0;
+    font: inherit;
+    font-size: 13px; line-height: 18px;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+    transition: color .18s ease, transform .18s ease;
+  }
+  .act:active { transform: scale(.94); }
+  .act .ic { font-size: 15px; line-height: 1; }
+  .act.on { color: var(--secondary); }
+
+  /* ---------- 全局轻提示 ---------- */
+  .toast {
+    position: absolute;
+    left: 50%; bottom: 92px;
+    transform: translate(-50%, 8px);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(34, 31, 27, .88);
+    color: #fff;
+    font-size: 13px; line-height: 18px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 体重记录 ---------- */
+  .weight-card {
+    background: var(--surface-container-lowest);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow:
+      inset 0 0 0 1px var(--gold-line),
+      0 1px 2px rgba(38, 34, 28, .04);
+  }
+  .weight-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .weight-input {
+    flex: 1;
+    height: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--surface-container-low);
+    box-shadow: inset 0 0 0 1px var(--outline-variant);
+    font: inherit;
+    font-size: 15px;
+    color: var(--on-surface);
+    outline: none;
+  }
+  .weight-input:focus { box-shadow: inset 0 0 0 1.5px var(--primary); }
+  .weight-input::-webkit-outer-spin-button,
+  .weight-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .weight-add {
+    flex: none;
+    height: 44px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .weight-add:active { transform: scale(.97); }
+  .weight-chart svg { display: block; width: 100%; height: auto; }
+  .weight-empty {
+    height: 132px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    background: var(--surface-container-low);
+    font-size: 12px;
+    color: var(--on-surface-variant);
+  }
+  .weight-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px;
+    font-size: 12px; line-height: 16px;
+    color: var(--on-surface-variant);
+  }
+  .weight-delta.up { color: #A8705F; }
+  .weight-delta.down { color: var(--primary); }
+  .weight-clear {
+    border: none; background: none; padding: 0;
+    font: inherit; font-size: 12px;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+  }
+  .weight-clear:active { opacity: .6; }
+
+  /* ---------- 小语种设置 ---------- */
+  .lang-cell.selected { background: var(--surface-container-low); }
+  .lang-cell.selected .lc-main { color: var(--primary); font-weight: 600; }
+  .lang-check { color: var(--primary); font-size: 15px; flex: none; }
+  .lang-note {
+    margin: 12px 4px 20px;
+    font-size: 12px; line-height: 18px;
+    color: var(--on-surface-variant);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ==================== 0. 开屏 ==================== -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="gift">
+      <span class="gift-glow"></span>
+      <span class="gift-lid"><span class="gift-bow"></span></span>
+      <span class="gift-body"></span>
+      <span class="star s1"></span>
+      <span class="star s2"></span>
+      <span class="star s3"></span>
+      <span class="star s4"></span>
+      <span class="star s5"></span>
+      <span class="star s6"></span>
+      <span class="star s7"></span>
+      <span class="star s8"></span>
+      <span class="star s9"></span>
+    </div>
+  </div>
+
+  <!-- ==================== 1. 记录（首页） ==================== -->
+  <section class="page active" id="page-record">
+
+    <div class="content">
+
+      <div class="hero-row">
+        <div class="hero-img" id="hero-stage">
+          <canvas id="hero-canvas"></canvas>
+          <span class="hero-badge" data-t="badge_today">TODAY</span>
+          <div class="hero-tools">
+            <button class="hero-tool" id="btn-hair" aria-label="切换发型" data-t="hair">发型</button>
+            <button class="hero-tool" id="btn-shuffle" aria-label="整套换装" data-t="shuffle">换装</button>
+          </div>
+          <span class="hero-toast" id="hero-toast"></span>
+          <span class="hero-hint" data-t="hint">拖动旋转 · 点哪换哪</span>
+        </div>
+        <div class="hero-side">
+          <div class="rec-title" data-t="luck_title">今日幸运色</div>
+          <div class="luck-row">
+            <span class="luck-swatch" id="luck-swatch"></span>
+            <span>
+              <span class="luck-name" id="luck-name">雾霭绿</span><br>
+              <span class="luck-hex" id="luck-hex">#6F8577</span>
+            </span>
+          </div>
+          <div class="rec-sub" id="luck-desc">沉静专注，适合开启新计划</div>
+          <span class="rec-chip" id="luck-score">幸运指数 96</span>
+          <button class="rec-more" id="btn-luck"><span data-t="luck_more">换一个</span> <span>↻</span></button>
+        </div>
+        <button class="fab hero-plus" data-go="page-share" aria-label="发布我的分享">+</button>
+      </div>
+
+      <div class="cat-list">
+        <button class="cat-item" data-go="page-detail">
+          <span class="cat-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="4.6" r="2.1"/>
+              <path d="M12 7.2v6.3M12 9.2 8.4 11M12 9.2 15.6 11M12 13.5 8.9 19.6M12 13.5l3.1 6.1"/>
+            </svg>
+          </span>
+          <span class="cat-text">
+            <span class="cat-name" data-t="cat_body">形体</span>
+            <span class="cat-sub" data-t="cat_body_sub">体态训练 · 每日打卡</span>
+          </span>
+          <span class="cat-chev">›</span>
+        </button>
+        <button class="cat-item tone-2" data-go="page-makeup">
+          <span class="cat-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.2 21v-9.4h5.6V21"/>
+              <path d="M9.2 11.6V7.4l2.8-2 2.8 2v4.2"/>
+              <path d="M10.8 21v-3.6h2.4V21"/>
+            </svg>
+          </span>
+          <span class="cat-text">
+            <span class="cat-name" data-t="cat_makeup">妆容</span>
+            <span class="cat-sub" data-t="cat_makeup_sub">日常妆 · 步骤拆解</span>
+          </span>
+          <span class="cat-chev">›</span>
+        </button>
+        <button class="cat-item tone-3" data-go="page-outfit">
+          <span class="cat-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 8.4a2 2 0 1 1 1.8-1.2"/>
+              <path d="M12 8.4v1.8"/>
+              <path d="M12 10.2 3.6 15.4h16.8z"/>
+            </svg>
+          </span>
+          <span class="cat-text">
+            <span class="cat-name" data-t="cat_outfit">穿搭</span>
+            <span class="cat-sub" data-t="cat_outfit_sub">配色灵感 · 单品清单</span>
+          </span>
+          <span class="cat-chev">›</span>
+        </button>
+      </div>
+
+      <div class="photo-area">
+        <div class="photo-head">
+          <span class="h" data-t="photos">我的照片</span>
+          <span class="s" data-t="playing">自动播放中</span>
+        </div>
+        <div class="strip">
+          <div class="track">
+            <div class="pcell">照片 1</div>
+            <div class="pcell">照片 2</div>
+            <div class="pcell">照片 3</div>
+            <div class="pcell">照片 4</div>
+            <div class="pcell upload"><span class="plus">+</span><span data-t="upload">上传照片</span></div>
+            <div class="pcell">照片 1</div>
+            <div class="pcell">照片 2</div>
+            <div class="pcell">照片 3</div>
+            <div class="pcell">照片 4</div>
+            <div class="pcell upload"><span class="plus">+</span><span data-t="upload">上传照片</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <nav class="nav-bar">
+      <button class="nav-item active" data-go="page-record"><span class="nav-label" data-t="nav_record">记录</span></button>
+      <button class="nav-item" data-go="page-share"><span class="nav-label" data-t="nav_share">分享</span></button>
+      <button class="nav-item" data-go="page-mine"><span class="nav-label" data-t="nav_mine">我的</span></button>
+    </nav>
+  </section>
+
+  <!-- ==================== 2. 详情页 · 形体 ==================== -->
+  <section class="page" id="page-detail">
+
+    <div class="top-bar">
+      <button class="icon-btn" data-go="page-record" aria-label="返回">‹</button>
+      <button class="icon-btn" data-fav aria-label="收藏">☆</button>
+    </div>
+
+    <div class="content">
+      <div class="hero tone-body">
+        <span class="hero-badge" data-t="cat_body">形体</span>
+        <svg class="hero-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="4.6" r="2.1"/>
+          <path d="M12 7.2v6.3M12 9.2 8.4 11M12 9.2 15.6 11M12 13.5 8.9 19.6M12 13.5l3.1 6.1"/>
+        </svg>
+      </div>
+
+      <div class="detail-title" data-t="body_title">肩颈舒展 · 五个动作</div>
+      <div class="detail-meta" data-t="body_meta">形体 · 每日一次 · 约 10 分钟</div>
+
+      <div class="detail-text">
+        <p data-t="body_intro">久坐后肩颈最容易僵住，这套动作不用器械，站起来就能做。</p>
+      </div>
+
+      <div class="section-label" data-t="sec_steps">动作清单</div>
+      <div class="step-list">
+        <div class="step">
+          <span class="step-no">1</span>
+          <span class="step-text" data-t="step1">靠墙站立，后脑、肩胛、臀部三点贴墙，保持 60 秒。</span>
+        </div>
+        <div class="step">
+          <span class="step-no">2</span>
+          <span class="step-text" data-t="step2">双手交叉抱头，缓慢打开胸腔，重复 12 次。</span>
+        </div>
+        <div class="step">
+          <span class="step-no">3</span>
+          <span class="step-text" data-t="step3">站姿侧屈，手臂过头向一侧延伸，左右各保持 30 秒。</span>
+        </div>
+        <div class="step">
+          <span class="step-no">4</span>
+          <span class="step-text" data-t="step4">收下巴做颈部后缩，感受后颈发力，重复 15 次。</span>
+        </div>
+        <div class="step">
+          <span class="step-no">5</span>
+          <span class="step-text" data-t="step5">结束前深呼吸 5 次，让斜方肌自然下沉。</span>
+        </div>
+      </div>
+
+      <div class="tag-row">
+        <span class="tag" data-t="tag_round">改善圆肩</span>
+        <span class="tag" data-t="tag_noequip">无需器械</span>
+        <span class="tag" data-t="tag_10min">10 分钟</span>
+      </div>
+
+      <div class="section-label" data-t="weight_title">体重记录</div>
+      <div class="weight-card" id="weight-card">
+        <div class="weight-row">
+          <input class="weight-input" id="weight-input" type="number"
+                 step="0.1" min="20" max="200" inputmode="decimal"
+                 data-t-ph="weight_ph" placeholder="输入今日体重（kg）">
+          <button class="weight-add" id="weight-add" data-t="weight_add">记录</button>
+        </div>
+        <div class="weight-chart" id="weight-chart"></div>
+        <div class="weight-meta" id="weight-meta"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 详情页 · 妆容 ==================== -->
+  <section class="page" id="page-makeup">
+
+    <div class="top-bar">
+      <button class="icon-btn" data-go="page-record" aria-label="返回">‹</button>
+      <button class="icon-btn" data-fav aria-label="收藏">☆</button>
+    </div>
+
+    <div class="content">
+      <div class="hero">
+        <span class="hero-badge" data-t="cat_makeup">妆容</span>
+        <svg class="hero-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.2 21v-9.4h5.6V21"/>
+          <path d="M9.2 11.6V7.4l2.8-2 2.8 2v4.2"/>
+          <path d="M10.8 21v-3.6h2.4V21"/>
+        </svg>
+      </div>
+
+      <div class="detail-title" data-t="makeup_title">薄荷奶油妆 · 三步完成</div>
+      <div class="detail-meta" data-t="makeup_meta">妆容 · 约 5 分钟 · 新手友好</div>
+
+      <div class="section-label" data-t="sec_makeup">妆容要点</div>
+      <div class="detail-text">
+        <p data-t="mp1">底妆以薄涂为主，少量多次叠加，让皮肤保留原本的透亮感。</p>
+        <p data-t="mp2">眼妆选择低饱和的薄荷绿晕染眼尾，再用细闪提亮眼头。</p>
+        <p data-t="mp3">唇妆用蜜桃色叠涂，中和整体偏冷的绿调，显得更柔和。</p>
+      </div>
+
+      <div class="tag-row">
+        <span class="tag" data-t="tag_friendly">新手友好</span>
+        <span class="tag" data-t="tag_lasting">持妆</span>
+        <span class="tag" data-t="tag_clear">清透</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 详情页 · 穿搭 ==================== -->
+  <section class="page" id="page-outfit">
+
+    <div class="top-bar">
+      <button class="icon-btn" data-go="page-record" aria-label="返回">‹</button>
+      <button class="icon-btn" data-fav aria-label="收藏">☆</button>
+    </div>
+
+    <div class="content">
+      <div class="hero tone-outfit">
+        <span class="hero-badge" data-t="cat_outfit">穿搭</span>
+        <svg class="hero-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 8.4a2 2 0 1 1 1.8-1.2"/>
+          <path d="M12 8.4v1.8"/>
+          <path d="M12 10.2 3.6 15.4h16.8z"/>
+        </svg>
+      </div>
+
+      <div class="detail-title" data-t="outfit_title">奶白 + 雾绿 · 通勤三件套</div>
+      <div class="detail-meta" data-t="outfit_meta">穿搭 · 12 月 2 日 · 3 件单品</div>
+
+      <div class="section-label" data-t="sec_outfit">搭配要点</div>
+      <div class="detail-text">
+        <p data-t="op1">上衣选奶白色针织，领口留一点空隙，视觉上更轻盈。</p>
+        <p data-t="op2">下装用雾绿色直筒裤，和上衣形成低饱和的同色系过渡。</p>
+        <p data-t="op3">配饰只保留一条细金属项链和同色发圈，避免颜色过杂。</p>
+      </div>
+
+      <div class="tag-row">
+        <span class="tag" data-t="tag_low">低饱和</span>
+        <span class="tag" data-t="tag_commute">通勤</span>
+        <span class="tag" data-t="tag_tall">显高</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 二级列表页 ==================== -->
+  <section class="page" id="page-list">
+
+    <div class="top-bar">
+      <button class="icon-btn" data-go="page-mine" aria-label="返回">‹</button>
+      <span class="page-title" id="list-title">我的记录</span>
+      <span class="nav-spacer"></span>
+    </div>
+
+    <div class="content">
+      <div class="cell-group" id="list-group"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. 小语种设置 ==================== -->
+  <section class="page" id="page-language">
+
+    <div class="top-bar">
+      <button class="icon-btn" id="lang-back" aria-label="返回">‹</button>
+      <span class="page-title" data-t="lang_title">小语种</span>
+      <span class="nav-spacer"></span>
+    </div>
+
+    <div class="content">
+      <div class="section-label" id="lang-current">当前：中文</div>
+      <div class="cell-group" id="lang-group"></div>
+      <p class="lang-note" data-t="lang_note">面向“一带一路”沿线国家的常用小语种，选择后用于界面关键词的本地化显示，仅保存在本机。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 7. 分享页 ==================== -->
+  <section class="page" id="page-share">
+
+    <div class="top-bar">
+      <span class="page-title" data-t="share_title">分享</span>
+      <button class="fab" aria-label="发布">+</button>
+    </div>
+
+    <div class="content">
+
+      <div class="compose">
+        <div class="compose-input" data-t="share_ph">分享你的今日造型…</div>
+        <div class="compose-imgs">
+          <div class="slot"></div>
+          <div class="slot s2"></div>
+          <div class="slot add">+</div>
+        </div>
+        <div class="compose-foot">
+          <button class="btn-outlined" id="btn-draft" data-t="share_draft">存草稿</button>
+          <button class="btn-filled" id="btn-publish" data-t="share_publish">发布</button>
+        </div>
+      </div>
+
+      <div class="post">
+        <div class="post-head">
+          <span class="avatar-xs"></span>
+          <div>
+            <div class="post-name">小夏儿</div>
+            <div class="sub" data-t="post1_time">10 分钟前</div>
+          </div>
+        </div>
+        <div class="post-text" data-t="post1_text">薄荷绿眼影 + 蜜桃唇，夏天看着就很清爽。</div>
+        <div class="post-imgs">
+          <div class="slot"></div>
+          <div class="slot s2"></div>
+        </div>
+        <div class="post-actions">
+          <button class="act act-like" data-count="24"><span class="ic">♡</span><span class="cnt">24</span></button>
+          <button class="act act-save"><span class="ic">☆</span><span data-t="share_save">收藏</span></button>
+        </div>
+      </div>
+
+      <div class="post">
+        <div class="post-head">
+          <span class="avatar-xs"></span>
+          <div>
+            <div class="post-name">糖糖</div>
+            <div class="sub" data-t="post2_time">昨天 21:30</div>
+          </div>
+        </div>
+        <div class="post-text" data-t="post2_text">今天的穿搭是奶白 + 薄荷，配了同色系发圈。</div>
+        <div class="post-actions">
+          <button class="act act-like" data-count="18"><span class="ic">♡</span><span class="cnt">18</span></button>
+          <button class="act act-save"><span class="ic">☆</span><span data-t="share_save">收藏</span></button>
+        </div>
+      </div>
+
+    </div>
+
+    <nav class="nav-bar">
+      <button class="nav-item" data-go="page-record"><span class="nav-label" data-t="nav_record">记录</span></button>
+      <button class="nav-item active" data-go="page-share"><span class="nav-label" data-t="nav_share">分享</span></button>
+      <button class="nav-item" data-go="page-mine"><span class="nav-label" data-t="nav_mine">我的</span></button>
+    </nav>
+  </section>
+
+  <!-- ==================== 8. 我的 ==================== -->
+  <section class="page" id="page-mine">
+
+    <div class="content">
+
+      <div class="profile-head">
+        <div class="avatar-lg"></div>
+        <div>
+          <div class="profile-name">小悦</div>
+          <div class="sub" data-t="mine_sub">记录每天的造型灵感</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num">12</div><div class="stat-label" data-t="stat_records">记录</div></div>
+        <div class="stat"><div class="stat-num">6</div><div class="stat-label" data-t="stat_shares">分享</div></div>
+        <div class="stat"><div class="stat-num">28</div><div class="stat-label" data-t="stat_favs">收藏</div></div>
+      </div>
+
+      <div class="cell-group">
+        <button class="cell" data-list="records"><span>我的记录</span><span class="chev">›</span></button>
+        <button class="cell" data-list="favs"><span>我的收藏</span><span class="chev">›</span></button>
+        <button class="cell" data-list="history"><span>浏览历史</span><span class="chev">›</span></button>
+        <button class="cell" data-list="settings"><span>设置</span><span class="chev">›</span></button>
+        <button class="cell" data-list="about"><span>关于</span><span class="chev">›</span></button>
+      </div>
+
+    </div>
+
+    <nav class="nav-bar">
+      <button class="nav-item" data-go="page-record"><span class="nav-label" data-t="nav_record">记录</span></button>
+      <button class="nav-item" data-go="page-share"><span class="nav-label" data-t="nav_share">分享</span></button>
+      <button class="nav-item active" data-go="page-mine"><span class="nav-label" data-t="nav_mine">我的</span></button>
+    </nav>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script src="https://registry.npmmirror.com/three/0.160.0/files/build/three.min.js"></script>
+<script>
+/* ==========================================================
+   首页 3D 小人：可拖动旋转 + 点击换装
+   依赖 Three.js r160 UMD；无 WebGL / 无网络时降级为 SVG 立绘
+   ========================================================== */
+(function () {
+  var stage = document.getElementById('hero-stage');
+  var canvas = document.getElementById('hero-canvas');
+  if (!stage || !canvas) return;
+
+  function fallback() {
+    canvas.style.display = 'none';
+    var box = document.createElement('div');
+    box.className = 'hero-fallback';
+    box.innerHTML =
+      '<svg viewBox="0 0 120 180" width="100%" height="100%" preserveAspectRatio="xMidYMax meet">' +
+      '<circle cx="60" cy="46" r="19" fill="#EBD3C1"/>' +
+      '<path d="M41 44a19 19 0 0 1 38 0c0-15-8-24-19-24S41 29 41 44z" fill="#4A3B33"/>' +
+      '<rect x="54" y="64" width="12" height="10" fill="#EBD3C1"/>' +
+      '<path d="M60 70c16 0 26 8 26 22v52H34V92c0-14 10-22 26-22z" fill="#6F8577"/>' +
+      '<rect x="34" y="112" width="52" height="4" fill="#A98C5C"/>' +
+      '<rect x="50" y="144" width="7" height="26" rx="3.5" fill="#EBD3C1"/>' +
+      '<rect x="63" y="144" width="7" height="26" rx="3.5" fill="#EBD3C1"/>' +
+      '</svg>';
+    stage.appendChild(box);
+  }
+
+  if (!window.THREE) { fallback(); return; }
+
+  var W = 171, H = 252;
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (err) { fallback(); return; }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(W, H, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(26, W / H, 0.05, 10);
+  camera.position.set(0, 0.40, 1.72);
+  camera.lookAt(0, 0.38, 0);
+
+  /* 环境反射：竖向渐变，让布料与金饰有柔和反光 */
+  (function () {
+    var c = document.createElement('canvas');
+    c.width = 8; c.height = 128;
+    var ctx = c.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.45, '#F5F1E9');
+    g.addColorStop(0.78, '#E5E0D7');
+    g.addColorStop(1, '#C6C0B6');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 8, 128);
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    var pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromEquirectangular(tex).texture;
+    tex.dispose();
+    pm.dispose();
+  })();
+
+  /* ---------- 灯光 ---------- */
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xCFC7BA, 0.9));
+
+  var key = new THREE.DirectionalLight(0xffffff, 1.15);
+  key.position.set(0.9, 1.5, 1.1);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -0.5;
+  key.shadow.camera.right = 0.5;
+  key.shadow.camera.top = 0.6;
+  key.shadow.camera.bottom = -0.5;
+  key.shadow.camera.near = 0.5;
+  key.shadow.camera.far = 4;
+  key.shadow.bias = -0.0006;
+  scene.add(key);
+
+  var fill = new THREE.DirectionalLight(0xEDEAE4, 0.35);
+  fill.position.set(-1.2, 0.8, 0.7);
+  scene.add(fill);
+
+  var rim = new THREE.DirectionalLight(0xC9A86B, 0.55);
+  rim.position.set(-0.4, 1.0, -1.3);
+  scene.add(rim);
+
+  /* ---------- 材质 ---------- */
+  var skinMat = new THREE.MeshStandardMaterial({ color: 0xEBD3C1, roughness: 0.72, metalness: 0 });
+  var hairMat = new THREE.MeshStandardMaterial({ color: 0x4A3B33, roughness: 0.58, metalness: 0.05 });
+  var dressMat = new THREE.MeshStandardMaterial({ color: 0x6F8577, roughness: 0.66, metalness: 0.04 });
+  var accentMat = new THREE.MeshStandardMaterial({ color: 0xA98C5C, roughness: 0.32, metalness: 0.65 });
+  var darkMat = new THREE.MeshStandardMaterial({ color: 0x2A2622, roughness: 0.4 });
+  var whiteMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.5 });
+  var blushMat = new THREE.MeshStandardMaterial({ color: 0xE0B2A6, roughness: 0.9 });
+  var sockMat = new THREE.MeshStandardMaterial({ color: 0xF6F2EA, roughness: 0.85 });
+
+  var avatar = new THREE.Group();
+  scene.add(avatar);
+
+  function mesh(geo, mat, x, y, z, part, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.userData.part = part || '';
+    (parent || avatar).add(m);
+    return m;
+  }
+
+  /* ---------- 身体（Q 版比例：大头 + 收腰裙） ---------- */
+  var head = mesh(new THREE.SphereGeometry(0.105, 36, 26), skinMat, 0, 0.605, 0, 'skin');
+  head.scale.set(1, 1.02, 0.96);                                                          // 头
+  mesh(new THREE.CylinderGeometry(0.03, 0.032, 0.05, 20), skinMat, 0, 0.505, 0, 'skin');  // 颈
+
+  /* 五官 */
+  var eyeGeo = new THREE.SphereGeometry(0.0115, 16, 14);
+  var eyeL = mesh(eyeGeo, darkMat, -0.038, 0.596, 0.088, 'skin');
+  eyeL.scale.set(1, 1.18, 0.55);
+  var eyeR = mesh(eyeGeo, darkMat, 0.038, 0.596, 0.088, 'skin');
+  eyeR.scale.set(1, 1.18, 0.55);
+  mesh(new THREE.SphereGeometry(0.0038, 10, 8), whiteMat, -0.042, 0.601, 0.095, 'skin');   // 眼高光
+  mesh(new THREE.SphereGeometry(0.0038, 10, 8), whiteMat, 0.034, 0.601, 0.095, 'skin');
+  var blushGeo = new THREE.SphereGeometry(0.017, 12, 10);
+  var blushL = mesh(blushGeo, blushMat, -0.058, 0.573, 0.079, 'skin');
+  blushL.scale.set(1, 0.6, 0.32);
+  var blushR = mesh(blushGeo, blushMat, 0.058, 0.573, 0.079, 'skin');
+  blushR.scale.set(1, 0.6, 0.32);                                                          // 腮红
+  var mouth = mesh(new THREE.TorusGeometry(0.009, 0.0022, 6, 14, Math.PI), darkMat, 0, 0.570, 0.094, 'skin');
+  mouth.rotation.z = Math.PI;                                                             // 微笑
+
+  /* 连衣裙：收腰上衣 + A 字裙摆 */
+  mesh(new THREE.CylinderGeometry(0.062, 0.078, 0.10, 26), dressMat, 0, 0.455, 0, 'dress');
+  mesh(new THREE.CylinderGeometry(0.079, 0.135, 0.135, 28), dressMat, 0, 0.335, 0, 'dress');
+  mesh(new THREE.CylinderGeometry(0.081, 0.081, 0.012, 26), accentMat, 0, 0.402, 0, 'accent');  // 金腰带
+  var collar = mesh(new THREE.TorusGeometry(0.043, 0.005, 8, 24), accentMat, 0, 0.502, 0, 'accent');
+  collar.rotation.x = Math.PI / 2;                                                              // 领口
+
+  /* 手臂 + 手 */
+  mesh(new THREE.SphereGeometry(0.034, 16, 14), dressMat, -0.078, 0.487, 0.004, 'dress');   // 肩头
+  mesh(new THREE.SphereGeometry(0.034, 16, 14), dressMat, 0.078, 0.487, 0.004, 'dress');
+  var armL = mesh(new THREE.CapsuleGeometry(0.019, 0.085, 4, 14), skinMat, -0.092, 0.448, 0.012, 'skin');
+  armL.rotation.z = 0.12;
+  armL.rotation.x = 0.06;
+  var armR = mesh(new THREE.CapsuleGeometry(0.019, 0.085, 4, 14), skinMat, 0.092, 0.448, 0.012, 'skin');
+  armR.rotation.z = -0.12;
+  armR.rotation.x = 0.06;
+  mesh(new THREE.SphereGeometry(0.019, 14, 12), skinMat, -0.1, 0.4, 0.018, 'skin');
+  mesh(new THREE.SphereGeometry(0.019, 14, 12), skinMat, 0.1, 0.4, 0.018, 'skin');
+
+  /* 腿 + 短袜 + 鞋 */
+  mesh(new THREE.CapsuleGeometry(0.027, 0.10, 4, 14), skinMat, -0.046, 0.19, 0, 'skin');
+  mesh(new THREE.CapsuleGeometry(0.027, 0.10, 4, 14), skinMat, 0.046, 0.19, 0, 'skin');
+  mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.045, 16), sockMat, -0.046, 0.118, 0, 'skin');
+  mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.045, 16), sockMat, 0.046, 0.118, 0, 'skin');
+  var shoeGeo = new THREE.SphereGeometry(0.033, 16, 12);
+  var shoeL = mesh(shoeGeo, accentMat, -0.046, 0.082, 0.014, 'accent');
+  shoeL.scale.set(1, 0.55, 1.4);
+  var shoeR = mesh(shoeGeo, accentMat, 0.046, 0.082, 0.014, 'accent');
+  shoeR.scale.set(1, 0.55, 1.4);
+
+  /* ---------- 发型（三种可切换） ---------- */
+  var hairGroup = new THREE.Group();
+  avatar.add(hairGroup);
+
+  function hairCap(g) {
+    mesh(new THREE.SphereGeometry(0.112, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.607, 0, 'hair', g);
+  }
+  function hairBack(g, len) {
+    mesh(new THREE.SphereGeometry(0.112, 32, 20, Math.PI, Math.PI, 0, len), hairMat, 0, 0.607, 0, 'hair', g);
+  }
+  function hairBangs(g) {
+    mesh(new THREE.SphereGeometry(0.110, 32, 16, 0, Math.PI, Math.PI * 0.30, Math.PI * 0.16), hairMat, 0, 0.607, 0, 'hair', g);
+  }
+  function hairSide(g) {
+    var l = mesh(new THREE.CapsuleGeometry(0.026, 0.075, 4, 12), hairMat, -0.104, 0.585, 0.022, 'hair', g);
+    l.rotation.z = 0.10;
+    var r = mesh(new THREE.CapsuleGeometry(0.026, 0.075, 4, 12), hairMat, 0.104, 0.585, 0.022, 'hair', g);
+    r.rotation.z = -0.10;
+  }
+
+  var hairStyles = [
+    {
+      n: '丸子头',
+      build: function (g) {
+        hairCap(g);
+        hairBack(g, Math.PI * 0.86);
+        hairBangs(g);
+        hairSide(g);
+        mesh(new THREE.SphereGeometry(0.05, 20, 16), hairMat, 0, 0.702, -0.055, 'hair', g);
+        var band = mesh(new THREE.TorusGeometry(0.03, 0.006, 8, 20), accentMat, 0, 0.674, -0.05, 'accent', g);
+        band.rotation.x = Math.PI / 2;
+      }
+    },
+    {
+      n: '双马尾',
+      build: function (g) {
+        hairCap(g);
+        hairBack(g, Math.PI * 0.84);
+        hairBangs(g);
+        hairSide(g);
+        var l = mesh(new THREE.CapsuleGeometry(0.028, 0.13, 4, 12), hairMat, -0.126, 0.565, -0.015, 'hair', g);
+        l.rotation.z = 0.30;
+        var r = mesh(new THREE.CapsuleGeometry(0.028, 0.13, 4, 12), hairMat, 0.126, 0.565, -0.015, 'hair', g);
+        r.rotation.z = -0.30;
+        var tl = mesh(new THREE.TorusGeometry(0.019, 0.005, 8, 16), accentMat, -0.113, 0.632, -0.015, 'accent', g);
+        tl.rotation.y = Math.PI / 2;
+        var tr = mesh(new THREE.TorusGeometry(0.019, 0.005, 8, 16), accentMat, 0.113, 0.632, -0.015, 'accent', g);
+        tr.rotation.y = Math.PI / 2;
+      }
+    },
+    {
+      n: '短发',
+      build: function (g) {
+        hairCap(g);
+        hairBack(g, Math.PI * 0.72);
+        hairBangs(g);
+        hairSide(g);
+        var clip = mesh(new THREE.CapsuleGeometry(0.007, 0.028, 4, 10), accentMat, 0.096, 0.652, 0.045, 'accent', g);
+        clip.rotation.z = 0.7;
+      }
+    }
+  ];
+
+  var hairStyleIndex = 0;
+
+  function setHairStyle(i) {
+    hairStyleIndex = ((i % hairStyles.length) + hairStyles.length) % hairStyles.length;
+    while (hairGroup.children.length) { hairGroup.remove(hairGroup.children[0]); }
+    hairStyles[hairStyleIndex].build(hairGroup);
+  }
+  setHairStyle(0);
+
+  /* 接影平面：只显示阴影，不显示面 */
+  var shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.y = 0.001;
+  shadowPlane.receiveShadow = true;
+  scene.add(shadowPlane);
+
+  /* ---------- 分部位配色 ---------- */
+  var dressColors = [
+    { v: 0x6F8577, n: '雾霭绿' }, { v: 0xB89E95, n: '干枯玫瑰' },
+    { v: 0x92899E, n: '灰紫' }, { v: 0xAFA187, n: '香槟米' }
+  ];
+  var hairColors = [
+    { v: 0x4A3B33, n: '深棕' }, { v: 0x5B4038, n: '栗棕' },
+    { v: 0x3E3238, n: '冷黑' }, { v: 0x8A6A4F, n: '焦糖' }
+  ];
+  var accentColors = [
+    { v: 0xA98C5C, n: '香槟金' }, { v: 0x8A7350, n: '古金' },
+    { v: 0xC2B08A, n: '浅金' }, { v: 0x9E8459, n: '哑金' }
+  ];
+  var dIdx = 0, hIdx = 0, aIdx = 0;
+  var targetDress = new THREE.Color(dressColors[0].v);
+  var targetHair = new THREE.Color(hairColors[0].v);
+  var targetAccent = new THREE.Color(accentColors[0].v);
+
+  /* 供「今日幸运色」调用：把小人裙子换成指定颜色 */
+  window.setHeroDress = function (hex) {
+    targetDress.set(hex);
+    dressMat.color.set(hex);
+    dIdx = -1;
+    for (var i = 0; i < dressColors.length; i++) {
+      if (dressColors[i].v.toString(16).toUpperCase() === hex.replace('#', '').toUpperCase()) { dIdx = i; break; }
+    }
+  };
+
+  /* ---------- 飘字提示 ---------- */
+  var toastEl = document.getElementById('hero-toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.remove('show');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1200);
+  }
+
+  function nextDress(showToast) {
+    dIdx = (dIdx + 1) % dressColors.length;
+    targetDress.set(dressColors[dIdx].v);
+    if (showToast !== false) { toast('裙子：' + dressColors[dIdx].n); }
+  }
+  function nextHairColor(showToast) {
+    hIdx = (hIdx + 1) % hairColors.length;
+    targetHair.set(hairColors[hIdx].v);
+    if (showToast !== false) { toast('发色：' + hairColors[hIdx].n); }
+  }
+  function nextAccent(showToast) {
+    aIdx = (aIdx + 1) % accentColors.length;
+    targetAccent.set(accentColors[aIdx].v);
+    if (showToast !== false) { toast('金饰：' + accentColors[aIdx].n); }
+  }
+  function nextHairStyle() {
+    setHairStyle(hairStyleIndex + 1);
+    toast('发型：' + hairStyles[hairStyleIndex].n);
+  }
+  function shuffleAll() {
+    nextDress(false);
+    nextHairColor(false);
+    nextAccent(false);
+    setHairStyle(hairStyleIndex + 1);
+    toast('整套换装 · ' + dressColors[dIdx].n + ' ＋ ' + hairStyles[hairStyleIndex].n);
+  }
+
+  /* ---------- 点选部位：点哪儿换哪儿 ---------- */
+  var raycaster = new THREE.Raycaster();
+  var ndc = new THREE.Vector2();
+
+  function pickPart(e) {
+    var rect = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    var hits = raycaster.intersectObjects(avatar.children, true);
+    return hits.length ? (hits[0].object.userData.part || '') : '';
+  }
+
+  var btnHair = document.getElementById('btn-hair');
+  if (btnHair) { btnHair.addEventListener('click', nextHairStyle); }
+  var btnShuffle = document.getElementById('btn-shuffle');
+  if (btnShuffle) { btnShuffle.addEventListener('click', shuffleAll); }
+
+  /* ---------- 拖动交互 ---------- */
+  var rotY = 0.32, tiltX = 0.04, velocity = 0;
+  var dragging = false, lastX = 0, lastY = 0, moved = 0;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    moved = 0;
+    velocity = 0;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (canvas.setPointerCapture) { canvas.setPointerCapture(e.pointerId); }
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX;
+    var dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    rotY += dx * 0.012;
+    tiltX = Math.max(-0.3, Math.min(0.3, tiltX + dy * 0.005));
+    velocity = dx * 0.012;
+  });
+
+  canvas.addEventListener('pointerup', function (e) {
+    if (!dragging) return;
+    dragging = false;
+    if (moved >= 6) return;             // 拖动结束，不触发换装
+    var part = pickPart(e);
+    if (part === 'dress') { nextDress(); }
+    else if (part === 'hair') { nextHairColor(); }
+    else if (part === 'accent') { nextAccent(); }
+    else { shuffleAll(); }              // 点空白 / 皮肤 = 整套换装
+  });
+
+  canvas.addEventListener('pointercancel', function () { dragging = false; });
+
+  /* ---------- 渲染循环 ---------- */
+  function tick() {
+    requestAnimationFrame(tick);
+
+    if (!dragging) {
+      rotY += velocity + 0.0035;        // 松手惯性 + 待机缓慢自转
+      velocity *= 0.93;
+      if (Math.abs(velocity) < 0.0005) { velocity = 0; }
+    }
+
+    avatar.rotation.y = rotY;
+    avatar.rotation.x = tiltX;
+
+    dressMat.color.lerp(targetDress, 0.12);
+    hairMat.color.lerp(targetHair, 0.12);
+    accentMat.color.lerp(targetAccent, 0.12);
+
+    renderer.render(scene, camera);
+  }
+  tick();
+})();
+</script>
+<script>
+  /* 今日幸运色：每次进入随机一色，可点击「换一个」重抽，并联动小人裙子 */
+  (function () {
+    var pool = [
+      { key: 'green', hex: '#6F8577', name: '雾霭绿', desc: '沉静专注，适合开启新计划' },
+      { key: 'rose', hex: '#B89E95', name: '干枯玫瑰', desc: '温柔有光，人缘与表达加分' },
+      { key: 'purple', hex: '#92899E', name: '雾灰紫', desc: '灵感在线，适合创作与记录' },
+      { key: 'champ', hex: '#AFA187', name: '香槟米', desc: '稳定贵人运，宜会面与洽谈' },
+      { key: 'ink', hex: '#3F5348', name: '松烟墨', desc: '气场沉稳，适合重要决定' },
+      { key: 'gold', hex: '#A98C5C', name: '雅金', desc: '财气聚焦，宜整理清单与目标' },
+      { key: 'blue', hex: '#7C8B96', name: '雾霾蓝', desc: '思路清晰，沟通与学习顺利' },
+      { key: 'sand', hex: '#C9A2A0', name: '裸粉砂', desc: '心情愉悦，适合约会与分享' }
+    ];
+    var swatch = document.getElementById('luck-swatch');
+    var nameEl = document.getElementById('luck-name');
+    var hexEl = document.getElementById('luck-hex');
+    var descEl = document.getElementById('luck-desc');
+    var scoreEl = document.getElementById('luck-score');
+    var btn = document.getElementById('btn-luck');
+    if (!swatch || !btn) return;
+
+    var last = -1;
+    var currentHex = '#6F8577';
+    var currentColor = null;
+    var currentScore = 96;
+
+    function label() {
+      if (!currentColor) return;
+      var k = currentColor.key;
+      nameEl.textContent = window.appT ? window.appT('luck_' + k + '_name') : currentColor.name;
+      descEl.textContent = window.appT ? window.appT('luck_' + k + '_desc') : currentColor.desc;
+      scoreEl.textContent = (window.appT ? window.appT('luck_score') : '幸运指数') + ' ' + currentScore;
+    }
+    window.__luckRelabel = label;
+
+    function paint(c) {
+      currentColor = c;
+      swatch.style.background = c.hex;
+      hexEl.textContent = c.hex;
+      currentScore = 88 + Math.floor(Math.random() * 12);
+      label();
+      if (window.setHeroDress) { window.setHeroDress(c.hex); }
+      /* WebGL 不可用时，同步替换 SVG 降级立绘的裙子色 */
+      var shapes = document.querySelectorAll('.hero-fallback [fill]');
+      for (var i = 0; i < shapes.length; i++) {
+        if (shapes[i].getAttribute('fill').toUpperCase() === currentHex.toUpperCase()) {
+          shapes[i].setAttribute('fill', c.hex);
+        }
+      }
+      currentHex = c.hex;
+    }
+
+    function draw() {
+      var i;
+      do { i = Math.floor(Math.random() * pool.length); } while (i === last && pool.length > 1);
+      last = i;
+      paint(pool[i]);
+    }
+
+    btn.addEventListener('click', draw);
+    draw();
+  })();
+</script>
+<script>
+  /* 仅页面切换：不承载任何业务逻辑 */
+  function showPage(id) {
+    var pages = document.querySelectorAll('.page');
+    for (var i = 0; i < pages.length; i++) {
+      pages[i].classList.remove('active');
+    }
+    var target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      var content = target.querySelector('.content');
+      if (content) { content.scrollTop = 0; }
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== document.body) {
+      if (el.hasAttribute && el.hasAttribute('data-go')) {
+        showPage(el.getAttribute('data-go'));
+        return;
+      }
+      el = el.parentNode;
+    }
+  });
+</script>
+<script>
+/* ==========================================================
+   轻交互：轻提示 / 收藏 / 我的二级列表 / 分享互动
+   仅做本地界面反馈，不涉及真实数据与后端
+   ========================================================== */
+(function () {
+  /* ---------- 全局轻提示 ---------- */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 1600);
+  }
+  window.appToast = toast;
+
+  /* ---------- 详情页：收藏切换 ---------- */
+  var favs = document.querySelectorAll('[data-fav]');
+  for (var i = 0; i < favs.length; i++) {
+    favs[i].addEventListener('click', function () {
+      var on = this.classList.toggle('on');
+      this.textContent = on ? '★' : '☆';
+      toast(on ? (window.appT ? appT('to_fav') : '已加入收藏')
+               : (window.appT ? appT('to_unfav') : '已取消收藏'));
+    });
+  }
+
+  /* ---------- 我的：二级列表 ---------- */
+  var LISTS = {
+    records: { titleKey: 'cell_records', items: [
+      ['薄荷奶油妆 · 三步完成', '妆容 · 11 月 19 日'],
+      ['奶白 + 雾绿 · 通勤三件套', '穿搭 · 12 月 2 日'],
+      ['肩颈舒展 · 五个动作', '形体 · 12 月 1 日']
+    ] },
+    favs: { titleKey: 'cell_favs', items: [
+      ['雾霾蓝衬衫配色', '穿搭 · 收藏于 11 月 28 日'],
+      ['蜜桃唇叠涂法', '妆容 · 收藏于 11 月 25 日']
+    ] },
+    history: { titleKey: 'cell_history', items: [
+      ['低饱和眼影三色', '妆容 · 今天 09:12'],
+      ['直筒裤显高技巧', '穿搭 · 昨天 21:40']
+    ] },
+    settings: { titleKey: 'cell_settings', tk: true, items: [
+      ['set_notify', 'set_notify_on'],
+      ['set_dark', 'set_dark_auto'],
+      ['set_lang', '@lang', 'language'],
+      ['set_cache', 'set_cache_val']
+    ] },
+    about: { titleKey: 'cell_about', tk: true, items: [
+      ['about_version', 'v1.0.0'],
+      ['about_spec', 'Material 3'],
+      ['about_author', '20251060027 刘悦']
+    ] }
+  };
+
+  var currentListKey = null;
+
+  function renderList(key, noNav) {
+    var conf = LISTS[key];
+    if (!conf) return;
+    currentListKey = key;
+    var T = window.appT || function (k) { return k; };
+    document.getElementById('list-title').textContent = T(conf.titleKey);
+    var group = document.getElementById('list-group');
+    group.innerHTML = '';
+    for (var j = 0; j < conf.items.length; j++) {
+      var it = conf.items[j];
+      var action = it[2];
+      var mainText = conf.tk ? T(it[0]) : it[0];
+      var subText;
+      if (it[1] === '@lang') {
+        subText = langNameOf(getLangCode());
+      } else {
+        subText = conf.tk ? T(it[1]) : it[1];
+      }
+
+      var row = document.createElement('div');
+      row.className = 'list-cell';
+      var main = document.createElement('div');
+      main.innerHTML = '<div class="lc-main"></div><div class="lc-sub"></div>';
+      main.querySelector('.lc-main').textContent = mainText;
+      main.querySelector('.lc-sub').textContent = subText;
+      var chev = document.createElement('span');
+      chev.className = 'chev';
+      chev.textContent = '›';
+      row.appendChild(main);
+      row.appendChild(chev);
+
+      if (action === 'language') {
+        row.addEventListener('click', function () {
+          renderLangs();
+          showPage('page-language');
+        });
+      } else {
+        row.addEventListener('click', function () {
+          toast((window.appT ? appT('to_open') : '打开：') + this.querySelector('.lc-main').textContent);
+        });
+      }
+      group.appendChild(row);
+    }
+    if (!noNav) showPage('page-list');
+  }
+
+  window.__refreshList = function () {
+    if (currentListKey) renderList(currentListKey, true);
+  };
+
+  var listCells = document.querySelectorAll('[data-list]');
+  for (var k = 0; k < listCells.length; k++) {
+    listCells[k].addEventListener('click', function () {
+      renderList(this.getAttribute('data-list'));
+    });
+  }
+
+  /* ---------- 分享页：发布 / 草稿 ---------- */
+  var pub = document.getElementById('btn-publish');
+  if (pub) {
+    pub.addEventListener('click', function () {
+      showPage('page-record');
+      toast(window.appT ? appT('to_published') : '发布成功');
+    });
+  }
+  var draft = document.getElementById('btn-draft');
+  if (draft) {
+    draft.addEventListener('click', function () { toast(window.appT ? appT('to_draft') : '草稿已保存'); });
+  }
+
+  /* ---------- 分享页：点赞 / 收藏 ---------- */
+  var likes = document.querySelectorAll('.act-like');
+  for (var m = 0; m < likes.length; m++) {
+    likes[m].addEventListener('click', function () {
+      var base = parseInt(this.getAttribute('data-count'), 10) || 0;
+      var on = this.classList.toggle('on');
+      this.querySelector('.ic').textContent = on ? '♥' : '♡';
+      this.querySelector('.cnt').textContent = on ? base + 1 : base;
+    });
+  }
+
+  var saves = document.querySelectorAll('.act-save');
+  for (var n = 0; n < saves.length; n++) {
+    saves[n].addEventListener('click', function () {
+      var on = this.classList.toggle('on');
+      this.querySelector('.ic').textContent = on ? '★' : '☆';
+      toast(on ? (window.appT ? appT('to_saved') : '已收藏这条分享')
+               : (window.appT ? appT('to_unfav') : '已取消收藏'));
+    });
+  }
+
+  /* ---------- 首页：上传照片 ---------- */
+  var ups = document.querySelectorAll('.pcell.upload');
+  for (var p = 0; p < ups.length; p++) {
+    ups[p].addEventListener('click', function () {
+      toast(window.appT ? appT('to_upload') : '已选择照片，等待上传');
+    });
+  }
+
+  /* ---------- 设置：一带一路国家小语种 ---------- */
+  var LANG_KEY = 'mycreation_lang_v1';
+  var LANGS = [
+    { code: 'zh', name: '中文', native: '简体中文' },
+    { code: 'th', name: '泰语', native: 'ไทย' }
+  ];
+
+  function getLangCode() {
+    try { return localStorage.getItem(LANG_KEY) || 'zh'; } catch (e) { return 'zh'; }
+  }
+  function langNameOf(code) {
+    for (var i = 0; i < LANGS.length; i++) {
+      if (LANGS[i].code === code) return LANGS[i].name;
+    }
+    return '中文';
+  }
+
+  function renderLangs() {
+    var group = document.getElementById('lang-group');
+    if (!group) return;
+    var cur = getLangCode();
+    group.innerHTML = '';
+    for (var i = 0; i < LANGS.length; i++) {
+      var L = LANGS[i];
+      var row = document.createElement('div');
+      row.className = 'list-cell lang-cell' + (L.code === cur ? ' selected' : '');
+      var main = document.createElement('div');
+      main.innerHTML = '<div class="lc-main"></div><div class="lc-sub"></div>';
+      main.querySelector('.lc-main').textContent = L.native;
+      main.querySelector('.lc-sub').textContent = L.name + ' · ' + L.code.toUpperCase();
+      row.appendChild(main);
+      if (L.code === cur) {
+        var ck = document.createElement('span');
+        ck.className = 'lang-check';
+        ck.textContent = '✓';
+        row.appendChild(ck);
+      }
+      row.addEventListener('click', (function (code, native) {
+        return function () {
+          try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+          if (window.applyLang) { window.applyLang(); }
+          toast(window.appT ? appT('to_switched', { name: native }) : '已切换为' + native);
+        };
+      })(L.code, L.native));
+      group.appendChild(row);
+    }
+    var tip = document.getElementById('lang-current');
+    if (tip) {
+      tip.textContent = (window.appT ? appT('lang_current') : '当前：') + langNameOf(cur);
+    }
+  }
+  window.__refreshLangs = renderLangs;
+
+  var langBack = document.getElementById('lang-back');
+  if (langBack) {
+    langBack.addEventListener('click', function () {
+      renderList('settings');
+    });
+  }
+})();
+</script>
+<script>
+/* ==========================================================
+   形体 · 体重记录
+   数据保存在 localStorage，每次记录后自动重绘趋势图
+   ========================================================== */
+(function () {
+  var KEY = 'mycreation_weight_v1';
+  var input = document.getElementById('weight-input');
+  var addBtn = document.getElementById('weight-add');
+  var chart = document.getElementById('weight-chart');
+  var meta = document.getElementById('weight-meta');
+  var card = document.getElementById('weight-card');
+  if (!input || !addBtn || !chart) return;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function fmtDate(t) {
+    var d = new Date(t);
+    return (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function round1(v) { return Math.round(v * 10) / 10; }
+  function T(k, v) { return window.appT ? window.appT(k, v) : k; }
+
+  function render() {
+    var list = load();
+    var n = list.length;
+
+    if (n < 2) {
+      chart.innerHTML = '<div class="weight-empty">' +
+        (n === 1 ? T('weight_empty2') : T('weight_empty')) +
+        '</div>';
+      if (n === 1) {
+        meta.innerHTML = '<span>' + T('weight_current') + ' ' + list[0].kg.toFixed(1) +
+          ' kg · ' + fmtDate(list[0].t) + '</span>' +
+          '<button class="weight-clear" id="weight-clear">' + T('weight_clear') + '</button>';
+      } else {
+        meta.innerHTML = '<span>' + T('weight_none') + '</span><span></span>';
+      }
+      return;
+    }
+
+    var kgs = [];
+    for (var i = 0; i < n; i++) kgs.push(list[i].kg);
+
+    var mn = Math.min.apply(null, kgs);
+    var mx = Math.max.apply(null, kgs);
+    if (mx - mn < 1) {
+      var mid = (mx + mn) / 2;
+      mn = mid - 0.6;
+      mx = mid + 0.6;
+    }
+    var pad = (mx - mn) * 0.18;
+    mn -= pad; mx += pad;
+
+    var left = 8, right = 272, top = 16, bottom = 98;
+    function px(i) { return left + (right - left) * i / (n - 1); }
+    function py(kg) { return top + (mx - kg) / (mx - mn) * (bottom - top); }
+
+    var line = '';
+    for (var j = 0; j < n; j++) {
+      line += (j ? 'L' : 'M') + px(j).toFixed(1) + ',' + py(kgs[j]).toFixed(1);
+    }
+    var area = line + 'L' + px(n - 1).toFixed(1) + ',' + bottom +
+               'L' + px(0).toFixed(1) + ',' + bottom + 'Z';
+
+    var dots = '';
+    for (var k = 0; k < n; k++) {
+      var last = k === n - 1;
+      dots += '<circle cx="' + px(k).toFixed(1) + '" cy="' + py(kgs[k]).toFixed(1) +
+              '" r="' + (last ? 4 : 2.8) + '" fill="' + (last ? '#3F5348' : '#FFFFFF') +
+              '" stroke="#3F5348" stroke-width="1.6"/>';
+    }
+
+    var grid = '';
+    var ratios = [0.25, 0.5, 0.75];
+    for (var g = 0; g < ratios.length; g++) {
+      var gy = (top + (bottom - top) * ratios[g]).toFixed(1);
+      grid += '<line x1="' + left + '" y1="' + gy + '" x2="' + right + '" y2="' + gy +
+              '" stroke="#E4DED5" stroke-width="1" stroke-dasharray="3 4"/>';
+    }
+
+    var labels =
+      '<text x="' + left + '" y="114" font-size="9" fill="#6A645B" text-anchor="start">' +
+        fmtDate(list[0].t) + '</text>' +
+      '<text x="' + right + '" y="114" font-size="9" fill="#6A645B" text-anchor="end">' +
+        fmtDate(list[n - 1].t) + '</text>';
+
+    chart.innerHTML =
+      '<svg viewBox="0 0 280 120" role="img" aria-label="体重变化趋势图">' +
+        '<defs><linearGradient id="weightArea" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#3F5348" stop-opacity=".18"/>' +
+          '<stop offset="1" stop-color="#3F5348" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        grid +
+        '<path d="' + area + '" fill="url(#weightArea)"/>' +
+        '<path d="' + line + '" fill="none" stroke="#3F5348" stroke-width="2" ' +
+          'stroke-linecap="round" stroke-linejoin="round"/>' +
+        dots + labels +
+      '</svg>';
+
+    var lastKg = kgs[n - 1];
+    var diff = round1(lastKg - kgs[n - 2]);
+    var cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+    var sign = diff > 0 ? '+' : '';
+    var deltaText = diff === 0 ? T('weight_flat') : sign + diff.toFixed(1) + ' kg';
+
+    meta.innerHTML =
+      '<span>' + T('weight_latest') + ' ' + lastKg.toFixed(1) + ' kg · ' + T('weight_vs') +
+        ' <span class="weight-delta ' + cls + '">' + deltaText + '</span> · ' +
+        T('weight_total', { n: n }) + '</span>' +
+      '<button class="weight-clear" id="weight-clear">' + T('weight_clear') + '</button>';
+  }
+  window.__refreshWeight = render;
+
+  addBtn.addEventListener('click', function () {
+    var v = parseFloat(input.value);
+    if (isNaN(v) || v < 20 || v > 200) {
+      if (window.appToast) window.appToast(T('to_badw'));
+      return;
+    }
+    var list = load();
+    v = round1(v);
+    list.push({ kg: v, t: Date.now() });
+    save(list);
+    input.value = '';
+    render();
+    if (window.appToast) window.appToast(T('to_recorded', { v: v.toFixed(1) }));
+  });
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') addBtn.click();
+  });
+
+  if (card) {
+    card.addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'weight-clear') {
+        save([]);
+        render();
+        if (window.appToast) window.appToast(T('to_cleared'));
+      }
+    });
+  }
+
+  render();
+})();
+</script>
+<script>
+/* ==========================================================
+   多语言（i18n）
+   支持：中文 / 泰语
+   静态文案用 data-t、占位符用 data-t-ph，动态文案调用 t()
+   ========================================================== */
+(function () {
+  var KEY = 'mycreation_lang_v1';
+  var I18N = {};
+
+  I18N.zh = {
+    badge_today: '今日', hair: '发型', shuffle: '换装',
+    hint: '拖动旋转 · 点哪换哪', luck_title: '今日幸运色',
+    luck_more: '换一个', luck_score: '幸运指数',
+    photos: '我的照片', playing: '自动播放中', upload: '上传照片', photo_prefix: '照片',
+    cat_body: '形体', cat_body_sub: '体态训练 · 每日打卡',
+    cat_makeup: '妆容', cat_makeup_sub: '日常妆 · 步骤拆解',
+    cat_outfit: '穿搭', cat_outfit_sub: '配色灵感 · 单品清单',
+    nav_record: '记录', nav_share: '分享', nav_mine: '我的',
+    body_title: '肩颈舒展 · 五个动作',
+    body_meta: '形体 · 每日一次 · 约 10 分钟',
+    body_intro: '久坐后肩颈最容易僵住，这套动作不用器械，站起来就能做。',
+    sec_steps: '动作清单',
+    step1: '靠墙站立，后脑、肩胛、臀部三点贴墙，保持 60 秒。',
+    step2: '双手交叉抱头，缓慢打开胸腔，重复 12 次。',
+    step3: '站姿侧屈，手臂过头向一侧延伸，左右各保持 30 秒。',
+    step4: '收下巴做颈部后缩，感受后颈发力，重复 15 次。',
+    step5: '结束前深呼吸 5 次，让斜方肌自然下沉。',
+    tag_round: '改善圆肩', tag_noequip: '无需器械', tag_10min: '10 分钟',
+    weight_title: '体重记录', weight_ph: '输入今日体重（kg）',
+    weight_add: '记录', weight_clear: '清空',
+    weight_empty: '记录体重后自动生成趋势图',
+    weight_empty2: '再记录一次即可生成趋势图',
+    weight_none: '暂无记录', weight_current: '当前',
+    weight_latest: '最近', weight_vs: '较上次',
+    weight_total: '共 {n} 次', weight_flat: '持平',
+    makeup_title: '薄荷奶油妆 · 三步完成',
+    makeup_meta: '妆容 · 约 5 分钟 · 新手友好',
+    sec_makeup: '妆容要点',
+    mp1: '底妆以薄涂为主，少量多次叠加，让皮肤保留原本的透亮感。',
+    mp2: '眼妆选择低饱和的薄荷绿晕染眼尾，再用细闪提亮眼头。',
+    mp3: '唇妆用蜜桃色叠涂，中和整体偏冷的绿调，显得更柔和。',
+    tag_friendly: '新手友好', tag_lasting: '持妆', tag_clear: '清透',
+    outfit_title: '奶白 + 雾绿 · 通勤三件套',
+    outfit_meta: '穿搭 · 12 月 2 日 · 3 件单品',
+    sec_outfit: '搭配要点',
+    op1: '上衣选奶白色针织，领口留一点空隙，视觉上更轻盈。',
+    op2: '下装用雾绿色直筒裤，和上衣形成低饱和的同色系过渡。',
+    op3: '配饰只保留一条细金属项链和同色发圈，避免颜色过杂。',
+    tag_low: '低饱和', tag_commute: '通勤', tag_tall: '显高',
+    share_title: '分享', share_ph: '分享你的今日造型…',
+    share_draft: '存草稿', share_publish: '发布', share_save: '收藏',
+    post1_time: '10 分钟前', post1_text: '薄荷绿眼影 + 蜜桃唇，夏天看着就很清爽。',
+    post2_time: '昨天 21:30', post2_text: '今天的穿搭是奶白 + 薄荷，配了同色系发圈。',
+    mine_sub: '记录每天的造型灵感',
+    stat_records: '记录', stat_shares: '分享', stat_favs: '收藏',
+    cell_records: '我的记录', cell_favs: '我的收藏', cell_history: '浏览历史',
+    cell_settings: '设置', cell_about: '关于',
+    set_notify: '消息通知', set_notify_on: '已开启',
+    set_dark: '深色模式', set_dark_auto: '跟随系统',
+    set_lang: '小语种', set_cache: '清空缓存', set_cache_val: '12.4 MB',
+    about_version: '版本', about_spec: '设计规范', about_author: '作者',
+    lang_title: '小语种', lang_current: '当前：',
+    lang_note: '切换后 App 内所有文字将随所选语言显示，设置仅保存在本机。',
+    to_fav: '已加入收藏', to_unfav: '已取消收藏', to_open: '打开：',
+    to_published: '发布成功', to_draft: '草稿已保存', to_saved: '已收藏这条分享',
+    to_upload: '已选择照片，等待上传', to_badw: '请输入 20–200 之间的体重',
+    to_recorded: '已记录 {v} kg', to_cleared: '已清空体重记录', to_switched: '已切换为 {name}',
+    luck_green_name: '雾霭绿', luck_green_desc: '沉静专注，适合开启新计划',
+    luck_rose_name: '干枯玫瑰', luck_rose_desc: '温柔有光，人缘与表达加分',
+    luck_purple_name: '雾灰紫', luck_purple_desc: '灵感在线，适合创作与记录',
+    luck_champ_name: '香槟米', luck_champ_desc: '稳定贵人运，宜会面与洽谈',
+    luck_ink_name: '松烟墨', luck_ink_desc: '气场沉稳，适合重要决定',
+    luck_gold_name: '雅金', luck_gold_desc: '财气聚焦，宜整理清单与目标',
+    luck_blue_name: '雾霾蓝', luck_blue_desc: '思路清晰，沟通与学习顺利',
+    luck_sand_name: '裸粉砂', luck_sand_desc: '心情愉悦，适合约会与分享'
+  };
+
+  I18N.th = {
+    badge_today: 'วันนี้', hair: 'ทรงผม', shuffle: 'เปลี่ยนชุด',
+    hint: 'ลากเพื่อหมุน · แตะเพื่อเปลี่ยน', luck_title: 'สีนำโชคประจำวัน',
+    luck_more: 'เปลี่ยนอีกครั้ง', luck_score: 'ดัชนีดวง',
+    photos: 'รูปของฉัน', playing: 'เล่นอัตโนมัติ', upload: 'อัปโหลดรูป', photo_prefix: 'รูป',
+    cat_body: 'ร่างกาย', cat_body_sub: 'ฝึกท่าทาง · เช็กอินทุกวัน',
+    cat_makeup: 'เมคอัพ', cat_makeup_sub: 'แต่งหน้าทุกวัน · แยกขั้นตอน',
+    cat_outfit: 'การแต่งตัว', cat_outfit_sub: 'ไอเดียจับคู่สี · รายการไอเทม',
+    nav_record: 'บันทึก', nav_share: 'แชร์', nav_mine: 'ของฉัน',
+    body_title: 'ยืดคอและบ่า · 5 ท่า',
+    body_meta: 'ร่างกาย · วันละครั้ง · ประมาณ 10 นาที',
+    body_intro: 'นั่นนานแล้วคอบ่าจะตึง ชุดท่านี้ไม่ต้องใช้อุปกรณ์ ลุกขึ้นทำได้เลย',
+    sec_steps: 'รายการท่า',
+    step1: 'ยืนพิงกำแพง ให้ท้ายทอย สะบัก สะโพกแตะกำแพง ค้าง 60 วินาที',
+    step2: 'ประสานมือไว้หลังศีรษะ ค่อย ๆ เปิดอก ทำซ้ำ 12 ครั้ง',
+    step3: 'ยืนเอียงตัวข้าง ๆ ยกแขนเหนือหัว ค้างข้างละ 30 วินาที',
+    step4: 'หดคาง รู้สึกถึงกล้ามเนื้อหลังคอ ทำซ้ำ 15 ครั้ง',
+    step5: 'ก่อนจบหายใจลึก 5 ครั้ง ให้บ่าคลายลงตามธรรมชาติ',
+    tag_round: 'แก้บ่าโค้ง', tag_noequip: 'ไม่ต้องใช้อุปกรณ์', tag_10min: '10 นาที',
+    weight_title: 'บันทึกน้ำหนัก', weight_ph: 'ใส่น้ำหนักวันนี้ (กก.)',
+    weight_add: 'บันทึก', weight_clear: 'ล้างข้อมูล',
+    weight_empty: 'บันทึกน้ำหนักแล้วกราฟจะแสดงอัตโนมัติ',
+    weight_empty2: 'บันทึกอีกครั้งจะได้กราฟแนวโน้ม',
+    weight_none: 'ยังไม่มีรายการ', weight_current: 'ปัจจุบัน',
+    weight_latest: 'ล่าสุด', weight_vs: 'เทียบครั้งก่อน',
+    weight_total: 'รวม {n} ครั้ง', weight_flat: 'เท่าเดิม',
+    makeup_title: 'เมคอัพมิ้นต์ครีม · เสร็จใน 3 ขั้น',
+    makeup_meta: 'เมคอัพ · ประมาณ 5 นาที · เหมาะกับมือใหม่',
+    sec_makeup: 'จุดสำคัญ',
+    mp1: 'รองพื้นบาง ๆ ทีละน้อยหลายรอบ เก็บผิวใสตามธรรมชาติ',
+    mp2: 'ตาใช้มิ้นต์เขียวโทนหม่นที่หางตา แล้วเน้นหัวตาด้วยประกายจาง',
+    mp3: 'ปากทาพีชทับ เพื่อปรับโทนเขียวเย็นให้นุ่มนวลขึ้น',
+    tag_friendly: 'มือใหม่ก็ทำได้', tag_lasting: 'ติดทน', tag_clear: 'โปร่งใส',
+    outfit_title: 'ขาวนวล + เขียวหมอก · ชุดทำงาน 3 ชิ้น',
+    outfit_meta: 'การแต่งตัว · 2 ธ.ค. · 3 ชิ้น',
+    sec_outfit: 'จุดสำคัญการจับคู่',
+    op1: 'เสื้อไหมขาวนวล เปิดคอเล็กน้อย ให้ดูโปร่งเบาขึ้น',
+    op2: 'กางเกงทรงตรงเขียวหมอก ไล่โทนเดียวกันแบบหม่น',
+    op3: 'เครื่องประดับแค่สร้อยโลหะเส้นบางกับยางรัดผมโทนเดียวกัน',
+    tag_low: 'โทนหม่น', tag_commute: 'ไปทำงาน', tag_tall: 'ดูสูงขึ้น',
+    share_title: 'แชร์', share_ph: 'แชร์ลุควันนี้ของคุณ…',
+    share_draft: 'บันทึกฉบับร่าง', share_publish: 'เผยแพร่', share_save: 'เก็บไว้',
+    post1_time: '10 นาทีที่แล้ว', post1_text: 'อายแชโดว์มิ้นต์ + ปากพีช สดชื่นมากสำหรับหน้าร้อน',
+    post2_time: 'เมื่อวาน 21:30', post2_text: 'วันนี้ขาวนวล + มิ้นต์ คู่ยางรัดผมโทนเดียวกัน',
+    mine_sub: 'บันทึกแรงบันดาลใจแต่งตัวทุกวัน',
+    stat_records: 'บันทึก', stat_shares: 'แชร์', stat_favs: 'รายการโปรด',
+    cell_records: 'บันทึกของฉัน', cell_favs: 'รายการโปรดของฉัน', cell_history: 'ประวัติการดู',
+    cell_settings: 'ตั้งค่า', cell_about: 'เกี่ยวกับ',
+    set_notify: 'การแจ้งเตือน', set_notify_on: 'เปิดอยู่',
+    set_dark: 'โหมดมืด', set_dark_auto: 'ตามระบบ',
+    set_lang: 'ภาษา', set_cache: 'ล้างแคช', set_cache_val: '12.4 MB',
+    about_version: 'เวอร์ชัน', about_spec: 'มาตรฐานดีไซน์', about_author: 'ผู้จัดทำ',
+    lang_title: 'ภาษา', lang_current: 'ปัจจุบัน: ',
+    lang_note: 'เลือกภาษาที่ต้องการ ข้อความทั้งหมดในแอปจะเปลี่ยนตาม และบันทึกไว้ในเครื่องเท่านั้น',
+    to_fav: 'เพิ่มในรายการโปรดแล้ว', to_unfav: 'เอาออกจากรายการโปรดแล้ว', to_open: 'เปิด: ',
+    to_published: 'เผยแพร่สำเร็จ', to_draft: 'บันทึกฉบับร่างแล้ว', to_saved: 'เก็บโพสต์นี้แล้ว',
+    to_upload: 'เลือกรูปแล้ว รออัปโหลด', to_badw: 'ใส่น้ำหนักระหว่าง 20–200',
+    to_recorded: 'บันทึก {v} กก. แล้ว', to_cleared: 'ล้างบันทึกน้ำหนักแล้ว', to_switched: 'เปลี่ยนเป็น {name} แล้ว',
+    luck_green_name: 'เขียวหมอก', luck_green_desc: 'เงียบสงบมีสมาธิ เหมาะเริ่มแผนใหม่',
+    luck_rose_name: 'กุหลาบแห้ง', luck_rose_desc: 'อ่อนโยนมีเสน่ห์ เสริมเมตตาในการสื่อสาร',
+    luck_purple_name: 'ม่วงเทาหมอก', luck_purple_desc: 'ไอเดียไหลลื่น เหมาะงานสร้างสรรค์',
+    luck_champ_name: 'ชองปาญ', luck_champ_desc: 'มั่นคง เหมาะประชุมและเจรจา',
+    luck_ink_name: 'หมึกเข้ม', luck_ink_desc: 'หนักแน่น เหมาะตัดสินใจสำคัญ',
+    luck_gold_name: 'ทองหรู', luck_gold_desc: 'เสริมเรื่องการเงิน เหมาะจัดแผนและเป้าหมาย',
+    luck_blue_name: 'ฟ้าหมอก', luck_blue_desc: 'คิดชัด เหมาะเรียนรู้และสื่อสาร',
+    luck_sand_name: 'ชมพูนวล', luck_sand_desc: 'อารมณ์ดี เหมาะเดตและแชร์'
+  };
+
+  function currentLang() {
+    try {
+      var c = localStorage.getItem(KEY);
+      return I18N[c] ? c : 'zh';
+    } catch (e) { return 'zh'; }
+  }
+
+  function t(key, vars) {
+    var pack = I18N[currentLang()] || I18N.zh;
+    var s = pack[key];
+    if (s === undefined) s = I18N.zh[key];
+    if (s === undefined) s = key;
+    if (vars) {
+      for (var k in vars) s = s.split('{' + k + '}').join(vars[k]);
+    }
+    return s;
+  }
+
+  function applyLang() {
+    var lang = currentLang();
+    document.documentElement.lang = lang;
+
+    var nodes = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = t(nodes[i].getAttribute('data-t'));
+    }
+
+    var phs = document.querySelectorAll('[data-t-ph]');
+    for (var j = 0; j < phs.length; j++) {
+      phs[j].setAttribute('placeholder', t(phs[j].getAttribute('data-t-ph')));
+    }
+
+    var n = 0;
+    var cells = document.querySelectorAll('.pcell');
+    for (var m = 0; m < cells.length; m++) {
+      if (cells[m].classList.contains('upload')) continue;
+      n = n % 4 + 1;
+      cells[m].textContent = t('photo_prefix') + ' ' + n;
+    }
+
+    if (window.__luckRelabel) window.__luckRelabel();
+    if (window.__refreshList) window.__refreshList();
+    if (window.__refreshLangs) window.__refreshLangs();
+    if (window.__refreshWeight) window.__refreshWeight();
+  }
+
+  window.appT = t;
+  window.applyLang = applyLang;
+  applyLang();
+})();
+</script>
+
+</body>
+</html>
